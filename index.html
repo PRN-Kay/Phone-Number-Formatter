@@ -1,0 +1,489 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>📞 Phone Number Formatter</title>
+    <style>
+        :root {
+            --background-color: #131313;
+            --text-color: #E0E0E0;
+            --primary-accent: #4CAF50;
+            --secondary-accent: #ff4081;
+            --surface-color: #1E1E1E;
+            --border-color: #333333;
+            --border-radius: 12px;
+            --transition: all 0.3s cubic-bezier(0.4, 0, 0.2, 1);
+            --shadow: 0 4px 20px rgba(0, 0, 0, 0.3);
+        }
+
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, Oxygen, Ubuntu, Cantarell, sans-serif;
+            background-color: var(--background-color);
+            color: var(--text-color);
+            line-height: 1.6;
+            min-height: 100vh;
+            padding: 20px;
+        }
+
+        .container {
+            max-width: 800px;
+            margin: 0 auto;
+            display: flex;
+            flex-direction: column;
+            gap: 24px;
+        }
+
+        .header {
+            text-align: center;
+            padding: 32px 0;
+        }
+
+        .header h1 {
+            font-size: 2.5rem;
+            font-weight: 700;
+            color: var(--primary-accent);
+            margin-bottom: 12px;
+            text-shadow: 0 2px 4px rgba(0, 0, 0, 0.3);
+        }
+
+        .header p {
+            font-size: 1.125rem;
+            color: #B0B0B0;
+            max-width: 600px;
+            margin: 0 auto;
+        }
+
+        .converter-section {
+            background: var(--surface-color);
+            border-radius: var(--border-radius);
+            padding: 32px;
+            box-shadow: var(--shadow);
+            border: 1px solid var(--border-color);
+            transition: var(--transition);
+        }
+
+        .converter-section:hover {
+            border-color: var(--primary-accent);
+            box-shadow: 0 6px 30px rgba(76, 175, 80, 0.1);
+        }
+
+        .input-group {
+            margin-bottom: 24px;
+        }
+
+        .input-group label {
+            display: block;
+            font-weight: 600;
+            margin-bottom: 8px;
+            color: var(--text-color);
+            font-size: 1.1rem;
+        }
+
+        .input-textarea {
+            width: 100%;
+            min-height: 200px;
+            padding: 16px;
+            border: 2px solid var(--border-color);
+            border-radius: var(--border-radius);
+            background: var(--background-color);
+            color: var(--text-color);
+            font-size: 1rem;
+            font-family: 'Courier New', monospace;
+            resize: vertical;
+            transition: var(--transition);
+            line-height: 1.5;
+        }
+
+        .input-textarea:focus {
+            outline: none;
+            border-color: var(--primary-accent);
+            box-shadow: 0 0 0 3px rgba(76, 175, 80, 0.2);
+            transform: translateY(-1px);
+        }
+
+        .input-textarea::placeholder {
+            color: #666;
+            font-style: italic;
+        }
+
+        .output-section {
+            background: var(--surface-color);
+            border-radius: var(--border-radius);
+            padding: 32px;
+            box-shadow: var(--shadow);
+            border: 1px solid var(--border-color);
+            transition: var(--transition);
+        }
+
+        .output-section.has-content {
+            border-color: var(--secondary-accent);
+            box-shadow: 0 6px 30px rgba(255, 64, 129, 0.1);
+        }
+
+        .output-group label {
+            display: block;
+            font-weight: 600;
+            margin-bottom: 12px;
+            color: var(--text-color);
+            font-size: 1.1rem;
+        }
+
+        .output-display {
+            width: 100%;
+            min-height: 120px;
+            padding: 16px;
+            border: 2px solid var(--border-color);
+            border-radius: var(--border-radius);
+            background: var(--background-color);
+            color: var(--secondary-accent);
+            font-size: 1rem;
+            font-family: 'Courier New', monospace;
+            line-height: 1.5;
+            word-wrap: break-word;
+            transition: var(--transition);
+            cursor: pointer;
+            position: relative;
+        }
+
+        .output-display:hover {
+            border-color: var(--secondary-accent);
+            box-shadow: 0 0 0 3px rgba(255, 64, 129, 0.1);
+        }
+
+        .output-display.copied {
+            border-color: var(--primary-accent);
+            box-shadow: 0 0 0 3px rgba(76, 175, 80, 0.3);
+        }
+
+        .copy-hint {
+            position: absolute;
+            top: 50%;
+            left: 50%;
+            transform: translate(-50%, -50%);
+            background: rgba(0, 0, 0, 0.8);
+            color: white;
+            padding: 8px 12px;
+            border-radius: 6px;
+            font-size: 0.875rem;
+            opacity: 0;
+            transition: opacity 0.3s;
+            pointer-events: none;
+        }
+
+        .copy-hint.show {
+            opacity: 1;
+        }
+
+        .stats {
+            display: flex;
+            justify-content: space-between;
+            margin-top: 16px;
+            padding-top: 16px;
+            border-top: 1px solid var(--border-color);
+            font-size: 0.875rem;
+            color: #B0B0B0;
+        }
+
+        .stat-item {
+            display: flex;
+            align-items: center;
+            gap: 8px;
+        }
+
+        .stat-value {
+            font-weight: 600;
+            color: var(--primary-accent);
+        }
+
+        .empty-state {
+            text-align: center;
+            color: #666;
+            font-style: italic;
+            padding: 24px;
+        }
+
+        /* Mobile Responsiveness */
+        @media (max-width: 768px) {
+            body {
+                padding: 12px;
+            }
+
+            .header h1 {
+                font-size: 2rem;
+            }
+
+            .header p {
+                font-size: 1rem;
+            }
+
+            .converter-section,
+            .output-section {
+                padding: 24px;
+            }
+
+            .input-textarea {
+                min-height: 150px;
+                font-size: 0.9rem;
+            }
+
+            .output-display {
+                min-height: 100px;
+                font-size: 0.9rem;
+            }
+
+            .stats {
+                flex-direction: column;
+                gap: 8px;
+            }
+        }
+
+        @media (max-width: 480px) {
+            .header h1 {
+                font-size: 1.75rem;
+            }
+
+            .converter-section,
+            .output-section {
+                padding: 20px;
+            }
+
+            .input-textarea,
+            .output-display {
+                padding: 12px;
+            }
+        }
+
+        /* Touch-friendly tap targets */
+        @media (hover: none) and (pointer: coarse) {
+            .input-textarea,
+            .output-display {
+                min-height: 48px;
+                font-size: 16px; /* Prevents zoom on iOS */
+            }
+        }
+
+        /* Smooth scrolling for better UX */
+        html {
+            scroll-behavior: smooth;
+        }
+
+        /* Focus indicators for accessibility */
+        *:focus {
+            outline: 2px solid var(--primary-accent);
+            outline-offset: 2px;
+        }
+
+        /* Animation for result updates */
+        @keyframes fadeIn {
+            from {
+                opacity: 0;
+                transform: translateY(10px);
+            }
+            to {
+                opacity: 1;
+                transform: translateY(0);
+            }
+        }
+
+        .fade-in {
+            animation: fadeIn 0.3s ease-out;
+        }
+    </style>
+</head>
+<body>
+    <main class="container">
+        <section class="header">
+            <h1>Phone Number Converter</h1>
+            <p>Convert phone numbers with spaces into a single line of space-separated numbers without internal spaces</p>
+        </section>
+
+        <section class="converter-section">
+            <div class="input-group">
+                <label for="phoneInput">Enter phone numbers (one per line):</label>
+                <textarea
+                    id="phoneInput"
+                    class="input-textarea"
+                    placeholder="07123 456 789&#10;07234 567 891&#10;07345 678 912"
+                    aria-describedby="inputHelp"
+                ></textarea>
+            </div>
+        </section>
+
+        <section class="output-section" id="outputSection">
+            <div class="output-group">
+                <label for="phoneOutput">Converted phone numbers:</label>
+                <div
+                    id="phoneOutput"
+                    class="output-display"
+                    tabindex="0"
+                    role="textbox"
+                    aria-readonly="true"
+                    aria-label="Converted phone numbers output"
+                    title="Click to copy to clipboard"
+                >
+                    <div class="empty-state">Your converted phone numbers will appear here...</div>
+                    <div class="copy-hint" id="copyHint">Copied to clipboard!</div>
+                </div>
+            </div>
+            <div class="stats" id="stats" style="display: none;">
+                <div class="stat-item">
+                    <span>Numbers processed:</span>
+                    <span class="stat-value" id="numberCount">0</span>
+                </div>
+                <div class="stat-item">
+                    <span>Total characters saved:</span>
+                    <span class="stat-value" id="charactersSaved">0</span>
+                </div>
+            </div>
+        </section>
+    </main>
+
+    <script>
+        class PhoneNumberConverter {
+            constructor() {
+                this.phoneInput = document.getElementById('phoneInput');
+                this.phoneOutput = document.getElementById('phoneOutput');
+                this.outputSection = document.getElementById('outputSection');
+                this.stats = document.getElementById('stats');
+                this.numberCount = document.getElementById('numberCount');
+                this.charactersSaved = document.getElementById('charactersSaved');
+                this.copyHint = document.getElementById('copyHint');
+                
+                this.init();
+            }
+
+            init() {
+                this.phoneInput.addEventListener('input', this.handleInput.bind(this));
+                this.phoneOutput.addEventListener('click', this.copyToClipboard.bind(this));
+                this.phoneOutput.addEventListener('keydown', this.handleKeydown.bind(this));
+            }
+
+            handleInput(event) {
+                const inputValue = event.target.value.trim();
+                this.convertPhoneNumbers(inputValue);
+            }
+
+            convertPhoneNumbers(input) {
+                if (!input) {
+                    this.showEmptyState();
+                    return;
+                }
+
+                const lines = input.split('\n');
+                const validNumbers = [];
+                let totalSpacesRemoved = 0;
+
+                lines.forEach(line => {
+                    const trimmedLine = line.trim();
+                    if (trimmedLine) {
+                        const spacesInLine = (trimmedLine.match(/\s/g) || []).length;
+                        totalSpacesRemoved += spacesInLine;
+                        const cleanedNumber = trimmedLine.replace(/\s+/g, '');
+                        if (cleanedNumber) {
+                            validNumbers.push(cleanedNumber);
+                        }
+                    }
+                });
+
+                if (validNumbers.length === 0) {
+                    this.showEmptyState();
+                    return;
+                }
+
+                const result = validNumbers.join(' ');
+                this.displayResult(result, validNumbers.length, totalSpacesRemoved);
+            }
+
+            displayResult(result, count, spacesSaved) {
+                this.phoneOutput.textContent = result;
+                this.phoneOutput.classList.add('fade-in');
+                this.outputSection.classList.add('has-content');
+                
+                this.updateStats(count, spacesSaved);
+                this.stats.style.display = 'flex';
+
+                // Remove animation class after animation completes
+                setTimeout(() => {
+                    this.phoneOutput.classList.remove('fade-in');
+                }, 300);
+            }
+
+            showEmptyState() {
+                this.phoneOutput.innerHTML = '<div class="empty-state">Your converted phone numbers will appear here...</div>';
+                this.outputSection.classList.remove('has-content');
+                this.stats.style.display = 'none';
+            }
+
+            updateStats(count, spacesSaved) {
+                this.numberCount.textContent = count;
+                this.charactersSaved.textContent = spacesSaved;
+            }
+
+            async copyToClipboard() {
+                const text = this.phoneOutput.textContent;
+                
+                if (!text || text.includes('Your converted phone numbers will appear here')) {
+                    return;
+                }
+
+                try {
+                    await navigator.clipboard.writeText(text);
+                    this.showCopyFeedback();
+                } catch (err) {
+                    // Fallback for older browsers
+                    this.fallbackCopyToClipboard(text);
+                }
+            }
+
+            fallbackCopyToClipboard(text) {
+                const textArea = document.createElement('textarea');
+                textArea.value = text;
+                textArea.style.position = 'fixed';
+                textArea.style.left = '-999999px';
+                textArea.style.top = '-999999px';
+                document.body.appendChild(textArea);
+                textArea.focus();
+                textArea.select();
+                
+                try {
+                    document.execCommand('copy');
+                    this.showCopyFeedback();
+                } catch (err) {
+                    console.error('Failed to copy text: ', err);
+                }
+                
+                document.body.removeChild(textArea);
+            }
+
+            showCopyFeedback() {
+                this.phoneOutput.classList.add('copied');
+                this.copyHint.classList.add('show');
+                
+                setTimeout(() => {
+                    this.phoneOutput.classList.remove('copied');
+                    this.copyHint.classList.remove('show');
+                }, 2000);
+            }
+
+            handleKeydown(event) {
+                if (event.key === 'Enter' || event.key === ' ') {
+                    event.preventDefault();
+                    this.copyToClipboard();
+                }
+            }
+        }
+
+        // Initialize the converter when the DOM is loaded
+        document.addEventListener('DOMContentLoaded', () => {
+            new PhoneNumberConverter();
+        });
+    </script>
+</body>
+</html>
